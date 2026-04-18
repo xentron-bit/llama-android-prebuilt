@@ -1,0 +1,26 @@
+cmake_minimum_required(VERSION 3.22)
+project(llama_jni_bridge)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+set(PREBUILT_DIR ${CMAKE_SOURCE_DIR}/../prebuilt)
+set(JNI_LIBS ${PREBUILT_DIR}/jniLibs/${ANDROID_ABI})
+
+foreach(lib ggml-base ggml-cpu ggml-opencl ggml-vulkan ggml llama llama-common mtmd)
+    add_library(${lib} SHARED IMPORTED)
+    set_target_properties(${lib} PROPERTIES
+        IMPORTED_LOCATION ${JNI_LIBS}/lib${lib}.so)
+endforeach()
+
+add_library(llama_bridge SHARED llama_bridge.cpp)
+
+target_include_directories(llama_bridge PRIVATE
+    ${PREBUILT_DIR}/include
+    ${PREBUILT_DIR}/include/common
+    ${PREBUILT_DIR}/include/mtmd)
+
+target_link_libraries(llama_bridge
+    llama llama-common mtmd
+    ggml ggml-base ggml-cpu ggml-opencl ggml-vulkan
+    android log jnigraphics)
